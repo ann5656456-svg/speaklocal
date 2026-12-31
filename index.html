@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SpeakLocal" />
+  <title>SpeakLocal 海外隨身口說救星</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f0ede6;
+      --primary: #0f766e;
+      --primary-light: #e6f4f1;
+      --primary-dark: #0d5e58;
+      --text: #1c1917;
+      --text-muted: #78716c;
+      --border: #e7e5e4;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(28, 25, 23, 0.06);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: #e9e5dc;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    /* Main Content */
+    .content {
+      flex: 1;
+      padding: 14px 16px 90px;
+      overflow-y: auto;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Input Card */
+    .input-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .input-card textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+      background: transparent;
+      min-height: 68px;
+      font-family: inherit;
+    }
+
+    .input-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .mic-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mic-btn.listening {
+      background: var(--danger);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .gen-btn {
+      flex: 1;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .gen-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Quick Chips */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Result Cards */
+    .result-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .badge.polite { background: #e0f2fe; color: #0369a1; }
+    .badge.reply { background: var(--accent-light); color: var(--accent); }
+
+    .en-text {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+
+    .zh-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .act-btn.save.saved {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: #b45309;
+    }
+
+    /* Empty / Notice */
+    .notice {
+      background: var(--surface);
+      border: 1px dashed #d6d3d1;
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* Flashcards Tab */
+    .deck-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .flashcard {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    /* Bottom Nav */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .nav-item.active {
+      color: var(--primary);
+    }
+    .nav-icon { font-size: 19px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 17px; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .modal input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <h1>SpeakLocal</h1>
+        <span>海外隨身口說救星</span>
+      </div>
+      <div class="header-actions">
+        <select id="accentSelect" class="pill-select" title="選擇口音">
+          <option value="en-AU">AU 澳音</option>
+          <option value="en-US">US 美音</option>
+          <option value="en-GB">UK 英音</option>
+        </select>
+        <button class="icon-btn" id="settingsBtn" title="API Key 設定">⚙️</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Tab 1: Translate / Speak -->
+      <section id="tab-speak" class="tab-panel active">
+        <div class="input-card">
+          <textarea id="zhInput" placeholder="輸入或點擊麥克風，說出你現在想講的中文..."></textarea>
+          <div class="input-controls">
+            <button id="micBtn" class="mic-btn">🎤 語音輸入</button>
+            <button id="genBtn" class="gen-btn">轉成道地英文</button>
+          </div>
+        </div>
+
+        <div class="chips-row" id="quickChips"></div>
+
+        <div id="resultsArea">
+          <div class="notice">
+            點選上方快捷情境，或輸入一句你現在想講的中文。<br />
+            會立刻給你 <strong>超短日常版 / 禮貌自然版 / 對方可能會回你</strong> 三種表達。
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Saved Flashcards -->
+      <section id="tab-cards" class="tab-panel">
+        <div class="deck-bar">
+          <strong style="font-size: 15px;">我的口說字卡 (<span id="cardCount">0</span>)</strong>
+          <button id="autoPlayBtn" class="act-btn" style="background:var(--primary);color:#fff;border:none;">▶ 連播複習</button>
+        </div>
+        <div id="savedList"></div>
+      </section>
+
+      <!-- Tab 3: Scenario Bank -->
+      <section id="tab-scenarios" class="tab-panel">
+        <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">
+          海外生活高頻情境，點擊即可播音或收藏進字卡。
+        </p>
+        <div id="scenarioList"></div>
+      </section>
+    </main>
+
+    <nav class="nav">
+      <button class="nav-item active" data-tab="speak">
+        <span class="nav-icon">💬</span>
+        <span>即時說</span>
+      </button>
+      <button class="nav-item" data-tab="cards">
+        <span class="nav-icon">⭐</span>
+        <span>我的字卡</span>
+      </button>
+      <button class="nav-item" data-tab="scenarios">
+        <span class="nav-icon">📚</span>
+        <span>情境句庫</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>設定 Gemini API Key</h2>
+      <p>
+        如果你把這個網頁放在 GitHub Pages，需要填入自己的 Gemini API Key 才能即時翻譯自訂句子。<br />
+        Key 只會儲存在你手機的瀏覽器裡，不會上傳到其他地方。
+      </p>
+      <input type="password" id="apiKeyInput" placeholder="貼上你的 Gemini API Key (AIza...)" />
+      <div class="modal-actions">
+        <button class="act-btn" id="closeModalBtn">取消</button>
+        <button class="gen-btn" style="flex:0 0 auto;padding:8px 16px;" id="saveKeyBtn">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Preloaded Scenarios & Instant Offline Samples
+    const SCENARIOS = [
+      {
+        zh: "可以幫我做去冰微糖、另外外帶嗎？",
+        category: "點餐客製化",
+        items: [
+          { type: "short", label: "超短日常版", en: "No ice, less sugar, takeaway please.", note: "澳洲/英國常用 takeaway，美國常用 to go。" },
+          { type: "polite", label: "禮貌自然版", en: "Could I get that with no ice and less sugar, to go please?", note: "點餐最萬用且友善的說法。" },
+          { type: "reply", label: "對方可能會回你", en: "No worries! Is there anything else for you?", note: "沒問題！還需要其他的嗎？" }
+        ]
+      },
+      {
+        zh: "不好意思，我沒聽清楚，可以再說一次嗎？",
+        category: "日常救場",
+        items: [
+          { type: "short", label: "超短日常版", en: "Sorry, I missed that.", note: "比 I didn't hear you 更道地。" },
+          { type: "polite", label: "禮貌自然版", en: "Sorry, could you say that one more time a bit slower?", note: "對方講太快時非常好用。" },
+          { type: "reply", label: "對方可能會回你", en: "Oh sure, I was just asking if you need a bag.", note: "喔當然，我剛只是問你需不需要袋子。" }
+        ]
+      },
+      {
+        zh: "請問這裡可以刷卡嗎？還是只能付現？",
+        category: "超市結帳",
+        items: [
+          { type: "short", label: "超短日常版", en: "Card okay, or cash only?", note: "排隊結帳直接這樣問最快。" },
+          { type: "polite", label: "禮貌自然版", en: "Do you take card here, or is it cash only?", note: "自然又有禮貌。" },
+          { type: "reply", label: "對方可能會回你", en: "Yeah, tap is fine. Just over there.", note: "可以，直接感應刷卡就好。" }
+        ]
+      },
+      {
+        zh: "房裡的冷氣好像壞了，可以麻煩你來看一下嗎？",
+        category: "租屋溝通",
+        items: [
+          { type: "short", label: "超短日常版", en: "The air con isn't working properly.", note: "澳洲常把冷氣簡稱 air con。" },
+          { type: "polite", label: "禮貌自然版", en: "Hi, the AC in my room seems broken. Could someone take a look?", note: "傳訊息給房東或物業很合適。" },
+          { type: "reply", label: "對方可能會回你", en: "Thanks for letting me know. I'll send someone tomorrow.", note: "謝謝通知，我明天派人去看看。" }
+        ]
+      },
+      {
+        zh: "我這兩天喉嚨痛，有沒有推薦不用處方籤的藥？",
+        category: "藥局買藥",
+        items: [
+          { type: "short", label: "超短日常版", en: "Got anything for a sore throat?", note: "直接向藥師開口的簡短句。" },
+          { type: "polite", label: "禮貌自然版", en: "I've had a sore throat for two days. Is there anything over the counter you'd recommend?", note: "over the counter 就是免處方藥。" },
+          { type: "reply", label: "對方可能會回你", en: "Are you taking any other medication right now?", note: "你目前有在吃其他藥嗎？" }
+        ]
+      }
+    ];
+
+    // State
+    let savedCards = JSON.parse(localStorage.getItem("speaklocal_cards") || "[]");
+    let apiKey = localStorage.getItem("speaklocal_gemini_key") || "";
+    let recognition = null;
+    let isListening = false;
+    let autoPlaying = false;
+
+    const zhInput = document.getElementById("zhInput");
+    const genBtn = document.getElementById("genBtn");
+    const micBtn = document.getElementById("micBtn");
+    const accentSelect = document.getElementById("accentSelect");
+    const resultsArea = document.getElementById("resultsArea");
+    const savedList = document.getElementById("savedList");
+    const cardCount = document.getElementById("cardCount");
+    const autoPlayBtn = document.getElementById("autoPlayBtn");
+
+    // Speech Synthesis (TTS)
+    function speak(text, rate = 1.0, onEnd = null) {
+      if (!("speechSynthesis" in window)) {
+        alert("你的瀏覽器不支援語音播放功能。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = accentSelect.value;
+      utter.rate = rate;
+      if (onEnd) utter.onend = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Speech Recognition (STT)
+    function initSpeech() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const r = new SR();
+      r.lang = "zh-TW";
+      r.interimResults = true;
+      r.continuous = false;
+      r.onresult = (e) => {
+        const text = Array.from(e.results).map(res => res[0].transcript).join("");
+        zhInput.value = text;
+      };
+      r.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 語音輸入";
+      };
+      r.onerror = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 語音輸入";
+      };
+      return r;
+    }
+
+    micBtn.addEventListener("click", () => {
+      if (!recognition) recognition = initSpeech();
+      if (!recognition) {
+        alert("目前的瀏覽器不支援語音輸入，建議使用 iPhone Safari 或 Android Chrome 打開。");
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        isListening = true;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "⏹ 聆聽中...";
+        recognition.start();
+      }
+    });
+
+    // Save / Toggle Flashcard
+    function isCardSaved(en) {
+      return savedCards.some(c => c.en === en);
+    }
+
+    function toggleSave(card) {
+      const idx = savedCards.findIndex(c => c.en === card.en);
+      if (idx >= 0) {
+        savedCards.splice(idx, 1);
+      } else {
+        savedCards.unshift(card);
+      }
+      localStorage.setItem("speaklocal_cards", JSON.stringify(savedCards));
+      renderSavedCards();
+      return idx < 0;
+    }
+
+    // Render Result Cards
+    function renderResults(zh, items) {
+      resultsArea.innerHTML = "";
+      items.forEach(item => {
+        const cardData = { zh, en: item.en, note: item.note, label: item.label };
+        const saved = isCardSaved(item.en);
+        const div = document.createElement("div");
+        div.className = "result-card";
+        div.innerHTML = `
+          <div class="result-header">
+            <span class="badge ${item.type}">${item.label}</span>
+          </div>
+          <p class="en-text">${item.en}</p>
+          <p class="zh-note">${item.note || ""}</p>
+          <div class="card-actions">
+            <button class="act-btn play-normal">▶ 1.0x 念出</button>
+            <button class="act-btn play-slow">🐢 0.75x 慢速</button>
+            <button class="act-btn save ${saved ? "saved" : ""}">${saved ? "★ 已收藏" : "☆ 收藏"}</button>
+          </div>
+        `;
+        div.querySelector(".play-normal").onclick = () => speak(item.en, 1.0);
+        div.querySelector(".play-slow").onclick = () => speak(item.en, 0.75);
+        const saveBtn = div.querySelector(".save");
+        saveBtn.onclick = () => {
+          const nowSaved = toggleSave(cardData);
+          saveBtn.classList.toggle("saved", nowSaved);
+          saveBtn.textContent = nowSaved ? "★ 已收藏" : "☆ 收藏";
+        };
+        resultsArea.appendChild(div);
+      });
+    }
+
+    // Call Gemini API
+    async function generateWithGemini(zhText) {
+      // Check built-in offline scenario match first
+      const preset = SCENARIOS.find(s => s.zh === zhText);
+      if (preset) {
+        renderResults(preset.zh, preset.items);
+        return;
+      }
+
+      if (!apiKey) {
+        document.getElementById("settingsModal").classList.add("open");
+        return;
+      }
+
+      genBtn.disabled = true;
+      genBtn.textContent = "生成中...";
+      resultsArea.innerHTML = `<div class="notice">正在幫你轉成最道地的海外口語...</div>`;
+
+      const prompt = `你是一位住在澳洲與英語國家的生活口語教練。請把以下中文轉成 3 種最自然道地的英文口語表達，並回傳純 JSON 陣列（不要 markdown 標記）：
+中文：「${zhText}」
+
+格式：
+[
+  {"type":"short","label":"超短日常版","en":"...","note":"簡短中文用法提醒"},
+  {"type":"polite","label":"禮貌自然版","en":"...","note":"簡短中文用法提醒"},
+  {"type":"reply","label":"對方可能會回你","en":"...","note":"這句回覆的中文意思"}
+]`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          renderResults(zhText, parsed);
+        } else {
+          throw new Error("回傳格式錯誤");
+        }
+      } catch (err) {
+        resultsArea.innerHTML = `<div class="notice" style="color:var(--danger);">翻譯失敗，請檢查網路或右上角齒輪裡的 Gemini API Key 是否正確。</div>`;
+      } finally {
+        genBtn.disabled = false;
+        genBtn.textContent = "轉成道地英文";
+      }
+    }
+
+    genBtn.addEventListener("click", () => {
+      const text = zhInput.value.trim();
+      if (!text) return;
+      generateWithGemini(text);
+    });
+
+    // Quick Chips
+    const quickChips = document.getElementById("quickChips");
+    SCENARIOS.forEach(s => {
+      const btn = document.createElement("button");
+      btn.className = "chip";
+      btn.textContent = s.category;
+      btn.onclick = () => {
+        zhInput.value = s.zh;
+        renderResults(s.zh, s.items);
+      };
+      quickChips.appendChild(btn);
+    });
+
+    // Render Saved Cards
+    function renderSavedCards() {
+      cardCount.textContent = savedCards.length;
+      if (savedCards.length === 0) {
+        savedList.innerHTML = `<div class="notice">目前還沒有收藏字卡。<br />在「即時說」或「情境句庫」點一下 ☆ 收藏吧！</div>`;
+        return;
+      }
+      savedList.innerHTML = "";
+      savedCards.forEach((c, idx) => {
+        const div = document.createElement("div");
+        div.className = "flashcard";
+        div.innerHTML = `
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${c.zh}</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:6px;">${c.en}</div>
+          <div style="font-size:12px;color:var(--primary);margin-bottom:10px;">${c.note || ""}</div>
+          <div class="card-actions">
+            <button class="act-btn p1">▶ 1.0x</button>
+            <button class="act-btn p2">🐢 0.75x</button>
+            <button class="act-btn del" style="margin-left:auto;color:var(--danger);">刪除</button>
+          </div>
+        `;
+        div.querySelector(".p1").onclick = () => speak(c.en, 1.0);
+        div.querySelector(".p2").onclick = () => speak(c.en, 0.75);
+        div.querySelector(".del").onclick = () => {
+          savedCards.splice(idx, 1);
+          localStorage.setItem("speaklocal_cards", JSON.stringify(savedCards));
+          renderSavedCards();
+        };
+        savedList.appendChild(div);
+      });
+    }
+
+    // Auto-play saved cards sequentially
+    autoPlayBtn.addEventListener("click", () => {
+      if (autoPlaying) {
+        autoPlaying = false;
+        window.speechSynthesis.cancel();
+        autoPlayBtn.textContent = "▶ 連播複習";
+        return;
+      }
+      if (savedCards.length === 0) return;
+      autoPlaying = true;
+      autoPlayBtn.textContent = "⏹ 停止連播";
+      let i = 0;
+      const playNext = () => {
+        if (!autoPlaying || i >= savedCards.length) {
+          autoPlaying = false;
+          autoPlayBtn.textContent = "▶ 連播複習";
+          return;
+        }
+        speak(savedCards[i].en, 0.9, () => {
+          i++;
+          setTimeout(playNext, 700);
+        });
+      };
+      playNext();
+    });
+
+    // Render Scenario Bank
+    const scenarioList = document.getElementById("scenarioList");
+    SCENARIOS.forEach(s => {
+      const div = document.createElement("div");
+      div.className = "result-card";
+      div.innerHTML = `
+        <div class="result-header">
+          <span class="badge">${s.category}</span>
+        </div>
+        <p style="font-weight:700;margin:0 0 8px;">${s.zh}</p>
+        <div class="card-actions">
+          <button class="act-btn load-btn">查看 3 種道地說法</button>
+        </div>
+      `;
+      div.querySelector(".load-btn").onclick = () => {
+        document.querySelector('[data-tab="speak"]').click();
+        zhInput.value = s.zh;
+        renderResults(s.zh, s.items);
+      };
+      scenarioList.appendChild(div);
+    });
+
+    // Tabs Navigation
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // Settings Modal
+    const settingsModal = document.getElementById("settingsModal");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    document.getElementById("settingsBtn").onclick = () => {
+      apiKeyInput.value = apiKey;
+      settingsModal.classList.add("open");
+    };
+    document.getElementById("closeModalBtn").onclick = () => settingsModal.classList.remove("open");
+    document.getElementById("saveKeyBtn").onclick = () => {
+      apiKey = apiKeyInput.value.trim();
+      localStorage.setItem("speaklocal_gemini_key", apiKey);
+      settingsModal.classList.remove("open");
+    };
+
+    // Init
+    renderSavedCards();
+  </script>
+</body>
+</html>
